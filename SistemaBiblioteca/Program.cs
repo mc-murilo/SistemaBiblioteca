@@ -9,7 +9,7 @@ class Program
 
         while (true) // Loop do sistema.
         {
-            // Console.Clear
+            Console.Clear();
             Console.WriteLine("--------Sistema de Biblioteca--------");
             ExibirMenu();
             int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 2);
@@ -20,37 +20,80 @@ class Program
                 break;
             }
 
-            switch (selecaoMenu) // Switch para a seleção do menu.
+            switch (selecaoMenu)
             {
                 case 1:
+                    CadastrarLivro(livros);
                     break;
                 case 2:
+                    ListarLivros(livros);
                     break;
             }
+
+            Console.Write("Pressione qualquer tecla para continuar. ");
+            Console.ReadKey();
         }
     }
-    static void ExibirMenu() // Exibe menu do sistema.
+    static void ExibirMenu()
     {
         Console.WriteLine("1. Cadastrar livro");
         Console.WriteLine("2. Listar livros");
         Console.WriteLine("0. Sair");
     }
 
-    // Loop para garantir que o usuário irá digitar um valor correto.
+    // Método para garantir que o usuário irá digitar um valor correto.
     static int LerInteiro(string mensagem, int minimo, int maximo) 
     {
-        Console.Write(mensagem);
         while (true)
         {
-            string entrada = (Console.ReadLine() ?? "");
+            Console.Write(mensagem);
+            string entrada = Console.ReadLine() ?? "";
             if (int.TryParse(entrada, out int valor) && valor >= minimo && valor <= maximo)
-            {
                 return valor;
-            }
-            else
+
+            Console.WriteLine("Entrada inválida.");
+        }
+    }
+
+    // Método para garantir que o usuário irá digitar o texto corretamente.
+    static string LerTexto(string mensagem)
+    {
+        while (true)
+        {
+            Console.Write(mensagem);
+            string? texto = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(texto))
+                return texto.Trim();
+            
+            Console.WriteLine("Este campo não pode ficar vazio.");
+        }
+    }
+
+    static void CadastrarLivro(List<Livro> livros)
+    {
+        Console.WriteLine("\n-----Cadastro de livro-----");
+        string titulo = LerTexto("Digite o título do livro: ");
+        string autor = LerTexto("Digite o nome do autor: ");
+        int ano = LerInteiro("Digite o ano do livro: ", 1, DateTime.Now.Year);
+        livros.Add(new Livro(titulo, autor, ano));
+        Console.WriteLine("Livro cadastrado com sucesso!\n");
+    }
+
+    static void ListarLivros(List<Livro> livros)
+    {
+        if (livros.Count == 0)
+        {
+            Console.WriteLine("\nNenhum livro cadastrado.\n");
+        }
+        else
+        {
+            Console.WriteLine("\n-----Listagem de livros-----");
+            foreach (Livro livro in livros)
             {
-                Console.Write("Entrada inválida. Digite novamente: ");
+               string status = livro.Disponivel ? "Disponível" : "Emprestado";
+               Console.WriteLine($"{livro.Id} - {livro.Titulo} ({livro.Autor}, {livro.Ano}) - {status}");
             }
+            Console.WriteLine();
         }
     }
 }
