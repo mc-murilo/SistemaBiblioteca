@@ -7,12 +7,16 @@ class Program
         livros.Add(new Livro("O Pequeno Príncipe", "Antoine de Saint-Exupéry", 1943));
         livros.Add(new Livro("A Guerra dos Tronos", "George R. R. Martin", 1996));
 
+        List<Usuario> usuarios = [];
+        usuarios.Add(new Usuario("João Matheus", "joao@gmail.com"));
+        usuarios.Add(new Usuario("Ana Julia", "ana@gmail.com"));
+
         while (true) // Loop do sistema.
         {
             Console.Clear();
             Console.WriteLine("--------Sistema de Biblioteca--------");
             ExibirMenu();
-            int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 2);
+            int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 4);
             
             if (selecaoMenu == 0) // Termina loop do sistema.
             {
@@ -28,17 +32,17 @@ class Program
                 case 2:
                     ListarLivros(livros);
                     break;
+                case 3:
+                    CadastrarUsuario(usuarios);
+                    break;
+                case 4:
+                    ListarUsuarios(usuarios);
+                    break;
             }
 
             Console.Write("Pressione qualquer tecla para continuar. ");
             Console.ReadKey();
         }
-    }
-    static void ExibirMenu()
-    {
-        Console.WriteLine("1. Cadastrar livro");
-        Console.WriteLine("2. Listar livros");
-        Console.WriteLine("0. Sair");
     }
 
     // Método para garantir que o usuário irá digitar um valor correto.
@@ -69,6 +73,13 @@ class Program
         }
     }
 
+    static void ExibirMenu()
+    {
+        Console.WriteLine("1. Cadastrar livro\n2. Listar livros");
+        Console.WriteLine("3. Cadastrar usuário\n4. Listar usuários");
+        Console.WriteLine("0. Sair");
+    }
+
     static void CadastrarLivro(List<Livro> livros)
     {
         Console.WriteLine("\n-----Cadastro de livro-----");
@@ -92,6 +103,38 @@ class Program
             {
                string status = livro.Disponivel ? "Disponível" : "Emprestado";
                Console.WriteLine($"{livro.Id} - {livro.Titulo} ({livro.Autor}, {livro.Ano}) - {status}");
+            }
+            Console.WriteLine();
+        }
+    }
+
+    static void CadastrarUsuario(List<Usuario> usuarios)
+    {
+        Console.WriteLine("\n-----Cadastro de usuário-----");
+        string nome = LerTexto("Digite o nome do usuário: ");
+        Console.Write("Digite uma forma de contato (opcional, Enter para pular): ");
+        string? contato = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(contato)) // Deixa contato como nulo se for vazio.
+            contato = null;
+        Usuario usuario = new(nome, contato);
+        usuarios.Add(usuario);
+        Console.WriteLine($"Usuário cadastrado com ID {usuario.Id}.\n");
+    }
+
+    static void ListarUsuarios(List<Usuario> usuarios)
+    {
+        if (usuarios.Count == 0)
+        {
+            Console.WriteLine("\nNenhum usuário cadastrado.\n");
+        }
+        else
+        {
+            Console.WriteLine("\n-----Listagem de usuários-----");
+            foreach (Usuario usuario in usuarios)
+            {
+               if (usuario.Contato == null)
+                    usuario.Contato = "Não informado";
+               Console.WriteLine($"{usuario.Id} - {usuario.Nome}\nContato: {usuario.Contato}");
             }
             Console.WriteLine();
         }
