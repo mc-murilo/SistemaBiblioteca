@@ -1,6 +1,7 @@
 ﻿namespace SistemaBiblioteca;
 class Program
 {
+    const int LimiteEmprestimos = 3;
     static void Main(string[] args)
     {
         List<Livro> livros = [];
@@ -10,6 +11,8 @@ class Program
         List<Usuario> usuarios = [];
         usuarios.Add(new Usuario("João Matheus", "joao@gmail.com"));
         usuarios.Add(new Usuario("Ana Julia", "ana@gmail.com"));
+
+        List<Emprestimo> emprestimos = [];
 
         while (true) // Loop do sistema.
         {
@@ -108,6 +111,23 @@ class Program
         }
     }
 
+    static Livro? BuscarLivro(List<Livro> livros)
+    {
+        while (true) // Loop para digitação correta de um Id de Livro.
+        {
+            int livroId = LerInteiro("Digite o ID do livro (0 para cancelar): ", 0, int.MaxValue);
+            if (livroId == 0)
+            {
+                Console.WriteLine("Operação cancelada!\n");
+                return null;
+            }
+            Livro? livro = livros.Find(l => l.Id == livroId);
+            if (livro != null)
+                return livro;
+            Console.WriteLine("Livro não encontrado.\n");
+        }
+    }
+
     static void CadastrarUsuario(List<Usuario> usuarios)
     {
         Console.WriteLine("\n-----Cadastro de usuário-----");
@@ -138,5 +158,47 @@ class Program
             }
             Console.WriteLine();
         }
+    }
+
+    static Usuario? BuscarUsuario(List<Usuario> usuarios)
+    {
+        while (true) // Loop para digitação correta de um Id de Usuário.
+        {
+            int usuarioId = LerInteiro("Digite o ID do usuário (0 para cancelar): ", 0, int.MaxValue);
+            if (usuarioId == 0)
+            {
+                Console.WriteLine("Operação cancelada!\n");
+                return null;
+            }
+            Usuario? usuario = usuarios.Find(u => u.Id == usuarioId);
+            if (usuario != null)
+                return usuario;
+            Console.WriteLine("Usuário não encontrado.\n");
+        }
+    }
+
+    static void EmprestarLivro(List<Livro> livros, List<Usuario> usuarios, List<Emprestimo> emprestimos)
+    {
+        Usuario? usuario = BuscarUsuario(usuarios);
+        if (usuario == null)
+            return;
+        int ativos = emprestimos.Count(e => e.UsuarioId == usuario.Id && e.DataDevolucao == null);
+        if (ativos >= LimiteEmprestimos) // Usuário não pode ultrapassar limite de livros emprestados.
+        {
+            Console.WriteLine($"Usuário já possui {LimiteEmprestimos} empréstimos ativos.\n");
+            return;
+        }
+        
+        Livro? livro = BuscarLivro(livros);
+        if (livro == null)
+            return;
+        if (!livro.Disponivel)
+        {
+            Console.WriteLine($"O livro {livro.Titulo} está indisponível\n");
+            return;
+        }
+        emprestimos.Add(new Emprestimo(livro.Id, usuario.Id));
+        livro.Disponivel = false;
+        Console.WriteLine($"Empréstimo de {livro.Titulo} para {usuario.Nome}\n");
     }
 }
