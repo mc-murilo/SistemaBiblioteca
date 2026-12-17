@@ -19,7 +19,7 @@ class Program
             Console.Clear();
             Console.WriteLine("--------Sistema de Biblioteca--------");
             ExibirMenu();
-            int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 4);
+            int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 7);
             
             if (selecaoMenu == 0) // Termina loop do sistema
             {
@@ -40,6 +40,15 @@ class Program
                     break;
                 case 4:
                     ListarUsuarios(usuarios);
+                    break;
+                case 5:
+                    EmprestarLivro(livros, usuarios, emprestimos);
+                    break;
+                case 6:
+                    DevolverLivro(livros, emprestimos);
+                    break;
+                case 7:
+                    ListarEmprestimosAtivos(livros, usuarios, emprestimos);
                     break;
             }
 
@@ -80,7 +89,8 @@ class Program
     {
         Console.WriteLine("1. Cadastrar livro\n2. Listar livros");
         Console.WriteLine("3. Cadastrar usuário\n4. Listar usuários");
-        Console.WriteLine("0. Sair");
+        Console.WriteLine("5. Emprestar livro\n6. Devolver livro");
+        Console.WriteLine("7. Ver empréstimos ativos\n0. Sair");
     }
 
     static void CadastrarLivro(List<Livro> livros)
@@ -124,7 +134,7 @@ class Program
             Livro? livro = livros.Find(l => l.Id == livroId);
             if (livro != null)
                 return livro;
-            Console.WriteLine("Livro não encontrado.\n");
+            Console.WriteLine("Livro não encontrado.");
         }
     }
 
@@ -173,12 +183,13 @@ class Program
             Usuario? usuario = usuarios.Find(u => u.Id == usuarioId);
             if (usuario != null)
                 return usuario;
-            Console.WriteLine("Usuário não encontrado.\n");
+            Console.WriteLine("Usuário não encontrado.");
         }
     }
 
     static void EmprestarLivro(List<Livro> livros, List<Usuario> usuarios, List<Emprestimo> emprestimos)
     {
+        Console.WriteLine("\n-----Emprestar livro-----");
         Usuario? usuario = BuscarUsuario(usuarios);
         if (usuario == null)
             return;
@@ -194,16 +205,17 @@ class Program
             return;
         if (!livro.Disponivel)
         {
-            Console.WriteLine($"O livro {livro.Titulo} está indisponível\n");
+            Console.WriteLine($"O livro \"{livro.Titulo}\" está indisponível\n");
             return;
         }
         emprestimos.Add(new Emprestimo(livro.Id, usuario.Id));
         livro.Disponivel = false;
-        Console.WriteLine($"Empréstimo de {livro.Titulo} para {usuario.Nome}!\n");
+        Console.WriteLine($"Empréstimo de \"{livro.Titulo}\" para {usuario.Nome}!\n");
     }
 
     static void DevolverLivro(List<Livro> livros, List<Emprestimo> emprestimos)
     {
+        Console.WriteLine("\n-----Devolver livro-----");
         Livro? livro = BuscarLivro(livros);
         if (livro == null)
             return;
@@ -215,6 +227,25 @@ class Program
         }
         emprestimo.DataDevolucao = DateTime.Now;
         livro.Disponivel = true;
-        Console.WriteLine($"{livro.Titulo} foi devolvido!\n");
+        Console.WriteLine($"\"{livro.Titulo}\" foi devolvido!\n");
+    }
+
+    static void ListarEmprestimosAtivos(List<Livro> livros, List<Usuario> usuarios, List<Emprestimo> emprestimos)
+    {
+        Console.WriteLine("\n-----Empréstimos ativos-----");
+        int cont = 0;
+        foreach (Emprestimo emprestimo in emprestimos)
+        {
+            if (emprestimo.DataDevolucao != null) continue; // Pula empréstimos já devolvidos
+
+            Livro? livro = livros.Find(l => l.Id == emprestimo.LivroId);
+            Usuario? usuario = usuarios.Find(u => u.Id == emprestimo.UsuarioId);
+            if (livro == null || usuario == null) continue;
+
+            Console.WriteLine($"\"{livro.Titulo}\" emprestado para {usuario.Nome} - {emprestimo.DataEmprestimo:dd/MM/yyyy}");
+            cont++;
+        }
+        if (cont == 0) Console.WriteLine("Nenhum empréstimo ativo.");
+        Console.WriteLine();
     }
 }
