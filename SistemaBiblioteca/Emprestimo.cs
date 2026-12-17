@@ -6,23 +6,13 @@ public class Emprestimo
     public int LivroId { get; private set; }
     public int UsuarioId { get; private set; }
     public DateTime DataEmprestimo { get; private set; }
-    public DateTime? DataDevolucao { get; private set; }
-    public bool Ativo => DataDevolucao == null;
+    public DateTime? DataDevolucao { get; set; }
 
-    public Emprestimo(int livroId, int usuarioId)
+    public Emprestimo(int livroId, int usuarioId) // Construtor
     {
         Id = _proximoId++;
         LivroId = livroId;
         UsuarioId = usuarioId;
         DataEmprestimo = DateTime.Now;
-    }
-
-    public bool Devolver() // Registra data de devolução.
-    {
-        if (!Ativo)
-            return false;
-
-        DataDevolucao = DateTime.Now;
-        return true;
     }
 }

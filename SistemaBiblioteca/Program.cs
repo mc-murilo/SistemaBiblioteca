@@ -14,14 +14,14 @@ class Program
 
         List<Emprestimo> emprestimos = [];
 
-        while (true) // Loop do sistema.
+        while (true) // Loop do sistema
         {
             Console.Clear();
             Console.WriteLine("--------Sistema de Biblioteca--------");
             ExibirMenu();
             int selecaoMenu = LerInteiro("Escolha uma opção: ", 0, 4);
             
-            if (selecaoMenu == 0) // Termina loop do sistema.
+            if (selecaoMenu == 0) // Termina loop do sistema
             {
                 Console.WriteLine("\nObrigado por usar o sistema!");
                 break;
@@ -48,7 +48,7 @@ class Program
         }
     }
 
-    // Método para garantir que o usuário irá digitar um valor correto.
+    // Método para garantir que o usuário irá digitar um valor correto
     static int LerInteiro(string mensagem, int minimo, int maximo) 
     {
         while (true)
@@ -62,7 +62,7 @@ class Program
         }
     }
 
-    // Método para garantir que o usuário irá digitar o texto corretamente.
+    // Método para garantir que o usuário irá digitar o texto corretamente
     static string LerTexto(string mensagem)
     {
         while (true)
@@ -113,7 +113,7 @@ class Program
 
     static Livro? BuscarLivro(List<Livro> livros)
     {
-        while (true) // Loop para digitação correta de um Id de Livro.
+        while (true) // Loop para digitação correta de um Id de Livro
         {
             int livroId = LerInteiro("Digite o ID do livro (0 para cancelar): ", 0, int.MaxValue);
             if (livroId == 0)
@@ -134,7 +134,7 @@ class Program
         string nome = LerTexto("Digite o nome do usuário: ");
         Console.Write("Digite uma forma de contato (opcional, Enter para pular): ");
         string? contato = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(contato)) // Deixa contato como nulo se for vazio.
+        if (string.IsNullOrWhiteSpace(contato)) // Deixa contato como nulo se for vazio
             contato = null;
         Usuario usuario = new(nome, contato);
         usuarios.Add(usuario);
@@ -162,7 +162,7 @@ class Program
 
     static Usuario? BuscarUsuario(List<Usuario> usuarios)
     {
-        while (true) // Loop para digitação correta de um Id de Usuário.
+        while (true) // Loop para digitação correta de um Id de Usuário
         {
             int usuarioId = LerInteiro("Digite o ID do usuário (0 para cancelar): ", 0, int.MaxValue);
             if (usuarioId == 0)
@@ -183,7 +183,7 @@ class Program
         if (usuario == null)
             return;
         int ativos = emprestimos.Count(e => e.UsuarioId == usuario.Id && e.DataDevolucao == null);
-        if (ativos >= LimiteEmprestimos) // Usuário não pode ultrapassar limite de livros emprestados.
+        if (ativos >= LimiteEmprestimos) // Usuário não pode ultrapassar limite de livros emprestados
         {
             Console.WriteLine($"Usuário já possui {LimiteEmprestimos} empréstimos ativos.\n");
             return;
@@ -199,6 +199,22 @@ class Program
         }
         emprestimos.Add(new Emprestimo(livro.Id, usuario.Id));
         livro.Disponivel = false;
-        Console.WriteLine($"Empréstimo de {livro.Titulo} para {usuario.Nome}\n");
+        Console.WriteLine($"Empréstimo de {livro.Titulo} para {usuario.Nome}!\n");
+    }
+
+    static void DevolverLivro(List<Livro> livros, List<Emprestimo> emprestimos)
+    {
+        Livro? livro = BuscarLivro(livros);
+        if (livro == null)
+            return;
+        Emprestimo? emprestimo = emprestimos.Find(e => e.LivroId == livro.Id && e.DataDevolucao == null);
+        if (emprestimo == null)
+        {
+            Console.WriteLine("Este livro não está emprestado.\n");
+            return;
+        }
+        emprestimo.DataDevolucao = DateTime.Now;
+        livro.Disponivel = true;
+        Console.WriteLine($"{livro.Titulo} foi devolvido!\n");
     }
 }
